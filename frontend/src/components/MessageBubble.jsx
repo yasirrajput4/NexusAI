@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { CodeBlock } from "./CodeBlock";
 
 function stripMarkdown(text) {
@@ -32,11 +33,11 @@ function CopyMessageButton({ text }) {
       type="button"
       onClick={handleCopy}
       title="Copy message"
-      className="p-1.5 rounded-lg text-zinc-600 hover:text-zinc-300 hover:bg-zinc-700/60 transition-colors duration-150"
+      className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface transition-colors"
     >
       {copied ? (
         <svg
-          className="w-4 h-4 text-emerald-400"
+          className="w-4 h-4 text-ink"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -68,6 +69,18 @@ function CopyMessageButton({ text }) {
 }
 
 const markdownComponents = {
+  // Wide tables scroll inside the message instead of stretching the page
+  table({ node, ...props }) {
+    return (
+      <div className="overflow-x-auto">
+        <table {...props} />
+      </div>
+    );
+  },
+  // CodeBlock renders its own <pre>, so drop the outer one from react-markdown
+  pre({ children }) {
+    return <>{children}</>;
+  },
   code({ node, inline, className, children, ...props }) {
     const match = /language-(\w+)/.exec(className || "");
     const language = match ? match[1] : null;
@@ -78,14 +91,7 @@ const markdownComponents = {
     if (!inline && !language && String(children).includes("\n")) {
       return <CodeBlock language="text">{children}</CodeBlock>;
     }
-    return (
-      <code
-        className="bg-zinc-800 text-violet-300 px-1.5 py-0.5 rounded text-[0.8em] font-mono"
-        {...props}
-      >
-        {children}
-      </code>
-    );
+    return <code {...props}>{children}</code>;
   },
 };
 
@@ -95,10 +101,10 @@ export function MessageBubble({ message }) {
 
   if (isError) {
     return (
-      <div className="message-enter flex justify-center my-4">
-        <div className="flex items-start gap-2 max-w-lg bg-red-950/40 border border-red-800/40 rounded-xl px-4 py-3">
+      <div className="flex justify-center px-4">
+        <div className="flex items-start gap-2 max-w-lg bg-danger-surface border border-danger-line rounded-xl px-4 py-3">
           <svg
-            className="w-4 h-4 text-red-400 mt-0.5 shrink-0"
+            className="w-4 h-4 text-danger mt-0.5 shrink-0"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -110,7 +116,7 @@ export function MessageBubble({ message }) {
               d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
             />
           </svg>
-          <p className="text-sm text-red-300">{message.text}</p>
+          <p className="text-sm text-danger">{message.text}</p>
         </div>
       </div>
     );
@@ -118,10 +124,10 @@ export function MessageBubble({ message }) {
 
   if (isUser) {
     return (
-      <div className="message-enter flex justify-end px-4 py-2">
-        <div className="max-w-[75%] lg:max-w-[60%]">
-          <div className="bg-zinc-800 border border-zinc-700/60 rounded-2xl rounded-tr-sm px-4 py-3">
-            <p className="text-base text-zinc-100 leading-relaxed whitespace-pre-wrap break-words">
+      <div className="flex justify-end px-4">
+        <div className="max-w-[85%] sm:max-w-[75%]">
+          <div className="bg-bubble rounded-3xl px-4 py-2.5">
+            <p className="text-base text-ink leading-relaxed whitespace-pre-wrap break-words">
               {message.text}
             </p>
           </div>
@@ -131,29 +137,17 @@ export function MessageBubble({ message }) {
   }
 
   return (
-    <div className="message-enter group flex gap-3 px-4 py-3">
-      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center shrink-0 mt-0.5 shadow-md">
-        <svg
-          className="w-4 h-4 text-white"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
-          />
-        </svg>
-      </div>
-      <div className="flex-1 min-w-0">
-        <div className="prose-chat text-zinc-200 text-base leading-relaxed">
-          <ReactMarkdown components={markdownComponents}>
+    <div className="group px-4">
+      <div className="min-w-0">
+        <div className="prose-chat">
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            components={markdownComponents}
+          >
             {message.text}
           </ReactMarkdown>
         </div>
-        <div className="flex items-center gap-1 mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <div className="flex items-center gap-1 mt-2 -ml-1.5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           <CopyMessageButton text={message.text} />
         </div>
       </div>
@@ -163,34 +157,14 @@ export function MessageBubble({ message }) {
 
 export function SkeletonLoader() {
   return (
-    <div className="flex gap-3 px-4 py-3">
-      <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600/50 to-purple-700/50 flex items-center justify-center shrink-0 mt-0.5">
-        <svg
-          className="w-4 h-4 text-white/50"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={1.8}
-            d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"
-          />
-        </svg>
-      </div>
-      <div className="flex-1 min-w-0 pt-1.5">
-        <div className="flex items-center gap-1.5 py-2">
-          <div className="w-2 h-2 rounded-full bg-violet-500/70 typing-dot"></div>
-          <div className="w-2 h-2 rounded-full bg-violet-500/70 typing-dot"></div>
-          <div className="w-2 h-2 rounded-full bg-violet-500/70 typing-dot"></div>
-        </div>
-        <div className="space-y-2 mt-2">
-          <div className="skeleton h-3.5 w-4/5 rounded"></div>
-          <div className="skeleton h-3.5 w-3/5 rounded"></div>
-          <div className="skeleton h-3.5 w-5/6 rounded"></div>
-        </div>
-      </div>
+    <div
+      className="flex items-center gap-1.5 px-4 py-2"
+      role="status"
+      aria-label="NexusAI is responding"
+    >
+      <div className="w-1.5 h-1.5 rounded-full bg-muted typing-dot"></div>
+      <div className="w-1.5 h-1.5 rounded-full bg-muted typing-dot"></div>
+      <div className="w-1.5 h-1.5 rounded-full bg-muted typing-dot"></div>
     </div>
   );
 }

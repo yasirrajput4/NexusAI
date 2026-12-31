@@ -4,6 +4,7 @@ import { API_BASE_URL } from "../constants";
 export function useAuth() {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function useAuth() {
   }, []);
 
   const register = useCallback(async (name, email, password) => {
-    setIsLoading(true);
+    setIsSubmitting(true);
     setError(null);
 
     try {
@@ -59,12 +60,12 @@ export function useAuth() {
       setError(err.message);
       throw err;
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   }, []);
 
   const login = useCallback(async (email, password) => {
-    setIsLoading(true);
+    setIsSubmitting(true);
     setError(null);
 
     try {
@@ -84,7 +85,7 @@ export function useAuth() {
       setError(err.message);
       throw err;
     } finally {
-      setIsLoading(false);
+      setIsSubmitting(false);
     }
   }, []);
 
@@ -98,6 +99,7 @@ export function useAuth() {
   return {
     user,
     isLoading,
+    isSubmitting,
     error,
     isAuthenticated: !!user,
     register,

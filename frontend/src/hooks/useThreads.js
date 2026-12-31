@@ -5,6 +5,9 @@ export function useThreads(isAuthenticated) {
   const [threads, setThreads] = useState([]);
   const [activeThreadId, setActiveThreadId] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
+  // True once the thread list has arrived from the server
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [failedThreadId, setFailedThreadId] = useState(null);
 
   const activeThread = threads.find((t) => t._id === activeThreadId) || null;
 
@@ -14,6 +17,8 @@ export function useThreads(isAuthenticated) {
     if (!isAuthenticated) {
       setThreads([]);
       setActiveThreadId(null);
+      setHasLoaded(false);
+      setFailedThreadId(null);
       return;
     }
 
@@ -26,6 +31,7 @@ export function useThreads(isAuthenticated) {
         const data = await response.json();
         if (response.ok) {
           setThreads(data.threads);
+          setHasLoaded(true);
           if (data.threads.length > 0) {
             setActiveThreadId(data.threads[0]._id);
           }
@@ -39,6 +45,35 @@ export function useThreads(isAuthenticated) {
 
     fetchThreads();
   }, [isAuthenticated]);
+
+  // The list has no messages, so fetch them for whichever thread is active
+  const needsMessages = !!activeThread && !activeThread.messages;
+  const loadFailed = needsMessages && failedThreadId === activeThreadId;
+
+  useEffect(() => {
+    if (!needsMessages || loadFailed) return;
+
+    const loadThread = async () => {
+      try {
+        const response = await fetch(
+          `${API_BASE_URL}/api/threads/${activeThreadId}`,
+          { headers: { Authorization: `Bearer ${getToken()}` } },
+        );
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        setThreads((prev) =>
+          prev.map((t) =>
+            t._id === activeThreadId && !t.messages ? data.thread : t,
+          ),
+        );
+      } catch (err) {
+        console.error("Failed to load thread:", err);
+        setFailedThreadId(activeThreadId);
+      }
+    };
+
+    loadThread();
+  }, [activeThreadId, needsMessages, loadFailed]);
 
   const createNewThread = useCallback(async () => {
     try {
@@ -62,32 +97,11 @@ export function useThreads(isAuthenticated) {
     }
   }, []);
 
-  const selectThread = useCallback(
-    async (threadId) => {
-      setActiveThreadId(threadId);
-
-      const thread = threads.find((t) => t._id === threadId);
-      if (thread && thread.messages) return;
-
-      try {
-        const response = await fetch(
-          `${API_BASE_URL}/api/threads/${threadId}`,
-          {
-            headers: { Authorization: `Bearer ${getToken()}` },
-          },
-        );
-        const data = await response.json();
-        if (response.ok) {
-          setThreads((prev) =>
-            prev.map((t) => (t._id === threadId ? data.thread : t)),
-          );
-        }
-      } catch (err) {
-        console.error("Failed to load thread:", err);
-      }
-    },
-    [threads],
-  );
+  // Selecting a thread again also retries a failed load
+  const selectThread = useCallback((threadId) => {
+    setFailedThreadId(null);
+    setActiveThreadId(threadId);
+  }, []);
 
   const deleteThread = useCallback(
     async (threadId) => {
@@ -170,6 +184,8 @@ export function useThreads(isAuthenticated) {
     activeThread,
     activeThreadId,
     isLoading,
+    hasLoaded,
+    loadFailed,
     createNewThread,
     selectThread,
     deleteThread,

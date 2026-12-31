@@ -22,8 +22,8 @@ function ThreadItem({ thread, isActive, onSelect, onDelete, onRename }) {
     <div
       className={`group relative flex items-center gap-2 rounded-lg px-3 py-2 transition-colors duration-150 ${
         isActive
-          ? "bg-violet-600/20 text-violet-200 border border-violet-500/30"
-          : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 border border-transparent"
+          ? "bg-surface-hover text-ink"
+          : "text-muted hover:bg-surface hover:text-ink"
       }`}
       onMouseEnter={() => setShowActions(true)}
       onMouseLeave={() => setShowActions(false)}
@@ -53,7 +53,7 @@ function ThreadItem({ thread, isActive, onSelect, onDelete, onRename }) {
             onKeyDown={handleKeyDown}
             onBlur={handleRenameSubmit}
             aria-label="Edit conversation title"
-            className="w-full bg-zinc-700 text-zinc-100 text-sm px-2 py-0.5 rounded outline-none border border-violet-500"
+            className="w-full bg-canvas text-ink text-sm px-2 py-0.5 rounded-md outline-none border border-line-focus"
           />
         </form>
       ) : (
@@ -91,7 +91,7 @@ function ThreadItem({ thread, isActive, onSelect, onDelete, onRename }) {
                   setEditValue(thread.title);
                   setIsEditing(true);
                 }}
-                className="p-1 rounded hover:bg-zinc-700 text-zinc-500 hover:text-zinc-300 transition-colors"
+                className="p-1 rounded-md text-muted hover:bg-line-strong hover:text-ink transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5"
@@ -112,7 +112,7 @@ function ThreadItem({ thread, isActive, onSelect, onDelete, onRename }) {
                 title="Delete"
                 aria-label="Delete conversation"
                 onClick={() => onDelete(thread._id)}
-                className="p-1 rounded hover:bg-red-500/20 text-zinc-500 hover:text-red-400 transition-colors"
+                className="p-1 rounded-md text-muted hover:bg-danger-surface hover:text-danger transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5"
@@ -157,20 +157,20 @@ export function Sidebar({
         <button
           type="button"
           aria-label="Close sidebar overlay"
-          className="fixed inset-0 bg-black/50 z-20 lg:hidden border-none cursor-default"
+          className="fixed inset-0 bg-black/60 z-20 lg:hidden border-none cursor-default"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed lg:relative inset-y-0 left-0 z-30 lg:z-auto flex flex-col w-64 bg-zinc-950 border-r border-zinc-800/60 transition-transform duration-300 ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        className={`fixed lg:relative inset-y-0 left-0 z-30 lg:z-auto flex flex-col w-64 bg-sidebar border-r border-line transition-transform duration-200 ${isOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Brand */}
-        <div className="flex items-center justify-between px-4 py-4 border-b border-zinc-800/60">
+        <div className="flex items-center justify-between px-4 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center shadow-lg">
+            <div className="w-7 h-7 rounded-lg bg-accent text-accent-ink flex items-center justify-center">
               <svg
-                className="w-4 h-4 text-white"
+                className="w-4 h-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -183,7 +183,7 @@ export function Sidebar({
                 />
               </svg>
             </div>
-            <span className="text-sm font-semibold text-zinc-100 tracking-tight">
+            <span className="text-sm font-semibold text-ink tracking-tight">
               NexusAI
             </span>
           </div>
@@ -191,7 +191,7 @@ export function Sidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="lg:hidden p-1 rounded text-zinc-500 hover:text-zinc-300"
+            className="lg:hidden p-1 rounded-md text-muted hover:bg-line-strong hover:text-ink transition-colors"
           >
             <svg
               className="w-5 h-5"
@@ -214,7 +214,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onNewChat}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white text-sm font-medium transition-colors shadow-lg shadow-violet-900/30"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-line-strong text-ink text-sm font-medium hover:bg-surface active:bg-surface-hover transition-colors"
           >
             <svg
               className="w-4 h-4"
@@ -237,9 +237,9 @@ export function Sidebar({
         <div className="flex-1 overflow-y-auto px-3 pb-2">
           {threads.length === 0 ? (
             <div className="text-center py-10">
-              <div className="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center mx-auto mb-3">
+              <div className="flex items-center justify-center mb-2">
                 <svg
-                  className="w-5 h-5 text-zinc-600"
+                  className="w-5 h-5 text-muted"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -252,10 +252,8 @@ export function Sidebar({
                   />
                 </svg>
               </div>
-              <p className="text-xs text-zinc-600">No conversations yet</p>
-              <p className="text-xs text-zinc-700 mt-1">
-                Start a new chat above
-              </p>
+              <p className="text-xs text-muted">No conversations yet</p>
+              <p className="text-xs text-muted mt-1">Start a new chat above</p>
             </div>
           ) : (
             <div className="space-y-0.5 mt-1">
@@ -274,11 +272,11 @@ export function Sidebar({
         </div>
 
         {/* Bottom */}
-        <div className="border-t border-zinc-800/60 p-3 space-y-2">
+        <div className="border-t border-line p-3 space-y-2">
           {threads.length > 0 &&
             (showClearConfirm ? (
-              <div className="bg-red-950/40 border border-red-800/40 rounded-lg p-3">
-                <p className="text-xs text-red-300 mb-2">
+              <div className="bg-surface border border-line-strong rounded-lg p-3">
+                <p className="text-xs text-ink mb-2">
                   Delete all {threads.length} conversation
                   {threads.length > 1 ? "s" : ""}?
                 </p>
@@ -289,14 +287,14 @@ export function Sidebar({
                       onClearAll();
                       setShowClearConfirm(false);
                     }}
-                    className="flex-1 text-xs py-1.5 bg-red-600 hover:bg-red-500 text-white rounded-lg transition-colors"
+                    className="flex-1 text-xs py-1.5 bg-danger-surface border border-danger-line text-danger hover:bg-danger-line rounded-lg transition-colors"
                   >
                     Delete all
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowClearConfirm(false)}
-                    className="flex-1 text-xs py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors"
+                    className="flex-1 text-xs py-1.5 border border-line-strong text-ink hover:bg-surface-hover rounded-lg transition-colors"
                   >
                     Cancel
                   </button>
@@ -306,7 +304,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(true)}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-zinc-500 hover:text-red-400 hover:bg-red-950/30 text-xs transition-colors"
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-muted hover:text-ink hover:bg-surface text-xs transition-colors"
               >
                 <svg
                   className="w-3.5 h-3.5"
@@ -327,17 +325,17 @@ export function Sidebar({
 
           {/* User info + logout */}
           <div className="flex items-center gap-2 px-3 py-1.5">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-[10px] text-white font-semibold shrink-0">
+            <div className="w-6 h-6 rounded-full bg-bubble flex items-center justify-center text-[11px] text-ink font-semibold shrink-0">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
-            <span className="text-xs text-zinc-500 truncate flex-1">
+            <span className="text-xs text-muted truncate flex-1">
               {user?.name || "User"}
             </span>
             <button
               type="button"
               onClick={onLogout}
               title="Logout"
-              className="p-1 rounded text-zinc-600 hover:text-red-400 hover:bg-red-950/30 transition-colors shrink-0"
+              className="p-1 rounded-md text-muted hover:bg-line-strong hover:text-ink transition-colors shrink-0"
             >
               <svg
                 className="w-3.5 h-3.5"

@@ -10,12 +10,19 @@ export default defineConfig([
     files: ["**/*.{js,jsx}"],
     extends: [
       js.configs.recommended,
-      reactHooks.configs.flat.recommended,
+      reactHooks.configs["recommended-latest"],
       reactRefresh.configs.vite,
     ],
     languageOptions: {
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+    rules: {
+      // Capitalised names are components, which this rule can't see in JSX
+      "no-unused-vars": [
+        "error",
+        { varsIgnorePattern: "^[A-Z_]", ignoreRestSiblings: true },
+      ],
     },
   },
 ]);

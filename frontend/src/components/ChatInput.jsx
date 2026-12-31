@@ -32,30 +32,31 @@ export function ChatInput({ onSubmit, isLoading, disabled }) {
   const canSubmit = value.trim().length > 0 && !isLoading && !disabled;
 
   return (
-    <div className="px-4 pb-5 pt-3">
-      <div className="relative flex items-end gap-2 bg-zinc-800/80 border border-zinc-700/60 focus-within:border-violet-500/60 focus-within:shadow-violet-950/20 rounded-2xl px-3 py-3 shadow-xl shadow-black/30 backdrop-blur-sm transition-colors duration-200">
+    <div className="px-4 pt-2 pb-3">
+      <div className="relative flex items-end gap-2 bg-surface border border-line-strong focus-within:border-line-focus rounded-3xl pl-4 pr-2.5 py-2.5 shadow-sm transition-colors">
         <textarea
           ref={textareaRef}
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Ask anything — press Enter to send, Shift+Enter for new line"
+          placeholder="Message NexusAI"
+          title="Enter to send, Shift+Enter for a new line"
           aria-label="Chat message input"
           disabled={isLoading || disabled}
           rows={1}
-          className="flex-1 bg-transparent text-base text-zinc-100 placeholder:text-zinc-600 resize-none outline-none leading-relaxed max-h-48 min-h-7 py-0.5 disabled:opacity-50"
+          className="flex-1 bg-transparent text-base text-ink placeholder:text-muted resize-none outline-none leading-relaxed max-h-48 min-h-8 py-1 disabled:opacity-50"
         />
 
-        <div className="flex items-center gap-1.5 shrink-0 pb-0.5">
+        <div className="flex items-center shrink-0">
           <button
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
             title="Send message"
-            className={`p-2 rounded-xl transition-all duration-200 ${
+            className={`p-2 rounded-full transition-colors ${
               canSubmit
-                ? "bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white shadow-lg shadow-violet-900/40"
-                : "bg-zinc-700/40 text-zinc-600 cursor-not-allowed"
+                ? "bg-accent text-accent-ink hover:bg-accent-hover"
+                : "bg-surface-hover text-muted cursor-not-allowed"
             }`}
           >
             {isLoading ? (
@@ -97,7 +98,7 @@ export function ChatInput({ onSubmit, isLoading, disabled }) {
         </div>
       </div>
 
-      <p className="text-center text-[11px] text-zinc-700 mt-2">
+      <p className="text-center text-xs text-muted mt-2">
         NexusAI may produce inaccurate information about people, places, or
         facts.
       </p>

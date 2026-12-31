@@ -12,6 +12,7 @@ function App() {
   const {
     user,
     isLoading: authLoading,
+    isSubmitting,
     error: authError,
     isAuthenticated,
     register,
@@ -24,6 +25,8 @@ function App() {
     threads,
     activeThread,
     activeThreadId,
+    hasLoaded,
+    loadFailed,
     createNewThread,
     selectThread,
     deleteThread,
@@ -34,12 +37,12 @@ function App() {
 
   const { isLoading, sendMessage } = useGroqAPI();
 
-  // Auto-create first thread after login
+  // Create a first thread only if the server says there are none
   useEffect(() => {
-    if (isAuthenticated && threads.length === 0 && !activeThreadId) {
+    if (hasLoaded && threads.length === 0 && !activeThreadId) {
       createNewThread();
     }
-  }, [isAuthenticated, threads.length, activeThreadId, createNewThread]);
+  }, [hasLoaded, threads.length, activeThreadId, createNewThread]);
 
   const handleNewChat = useCallback(() => {
     createNewThread();
@@ -57,6 +60,8 @@ function App() {
   const handleSendMessage = useCallback(
     async (text) => {
       let thread = activeThread;
+      // Never send before the history has loaded
+      if (thread && !thread.messages) return;
       if (!thread) {
         thread = await createNewThread();
         if (!thread) return;
@@ -90,11 +95,11 @@ function App() {
   // Loading screen while verifying token
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+      <div className="min-h-dvh bg-canvas flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-700 flex items-center justify-center">
+          <div className="w-10 h-10 flex items-center justify-center">
             <svg
-              className="w-5 h-5 text-white animate-spin"
+              className="w-5 h-5 text-muted animate-spin"
               fill="none"
               viewBox="0 0 24 24"
             >
@@ -113,7 +118,7 @@ function App() {
               />
             </svg>
           </div>
-          <p className="text-sm text-zinc-500">Loading…</p>
+          <p className="text-sm text-muted">Loading…</p>
         </div>
       </div>
     );
@@ -125,14 +130,14 @@ function App() {
         onLogin={login}
         onRegister={register}
         error={authError}
-        isLoading={authLoading}
+        isLoading={isSubmitting}
         onClearError={clearError}
       />
     );
   }
 
   return (
-    <div className="flex h-screen bg-zinc-950 overflow-hidden">
+    <div className="flex h-dvh bg-canvas overflow-hidden">
       <Sidebar
         threads={threads}
         activeThreadId={activeThreadId}
@@ -150,6 +155,8 @@ function App() {
         <ChatWindow
           activeThread={activeThread}
           isLoading={isLoading}
+          loadFailed={loadFailed}
+          onRetryLoad={() => selectThread(activeThreadId)}
           onSendMessage={handleSendMessage}
           onSidebarToggle={() => setSidebarOpen((p) => !p)}
         />
