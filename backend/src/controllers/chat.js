@@ -1,5 +1,23 @@
 import Thread from "../models/Thread.js";
 
+// Rough budget for the history sent to the model (about 4 characters a token)
+const MAX_HISTORY_CHARS = 24000;
+
+// Keep the newest messages that fit, and always the latest one
+const trimHistory = (messages) => {
+  let total = 0;
+  let start = messages.length;
+  while (start > 0) {
+    total += messages[start - 1].content.length;
+    if (total > MAX_HISTORY_CHARS && start < messages.length) break;
+    start -= 1;
+  }
+  const recent = messages.slice(start);
+  // Don't open the context with a reply whose question was dropped
+  while (recent.length > 1 && recent[0].role === "assistant") recent.shift();
+  return recent;
+};
+
 const chat = async (req, res, next) => {
   try {
     const { threadId, messages } = req.body;
@@ -40,7 +58,7 @@ const chat = async (req, res, next) => {
         body: JSON.stringify({
           model: "openai/gpt-oss-120b",
           max_tokens: 1024,
-          messages: formattedMessages,
+          messages: trimHistory(formattedMessages),
         }),
       },
     );

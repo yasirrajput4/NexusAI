@@ -2,270 +2,184 @@
 
 # NexusAI
 
-### Production-grade AI chat platform with authentication and persistent storage.
+**A full-stack AI chat application with authentication and persistent conversation history.**
 
-React 19 + Vite + Tailwind CSS v4 (frontend) · Express + MongoDB (backend) · Groq API (GPT-OSS 120B)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://nexus-ai-yasir.vercel.app)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
+[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs)](https://nodejs.org)
+[![License](https://img.shields.io/badge/License-MIT-lightgrey)](./LICENSE)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?style=for-the-badge&logo=vercel)](https://nexus-ai-yasir.vercel.app)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/yasirrajput4/NexusAI)
-[![License](https://img.shields.io/badge/License-MIT-violet?style=for-the-badge)](./LICENSE)
-[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)](https://react.dev)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js)](https://nodejs.org)
+[Live Demo](https://nexus-ai-yasir.vercel.app) · [Report a Bug](https://github.com/yasirrajput4/NexusAI/issues) · [Request a Feature](https://github.com/yasirrajput4/NexusAI/issues)
 
-![NexusAI Screenshot](https://github.com/user-attachments/assets/6e8d6bba-4dae-412a-b863-1e6647b7a06b)
+<!-- TODO: replace with a screenshot of the current UI -->
+
+![NexusAI chat interface](https://github.com/user-attachments/assets/6e8d6bba-4dae-412a-b863-1e6647b7a06b)
 
 </div>
 
----
+## Overview
+
+NexusAI is a chat interface for GPT-OSS 120B, served through the Groq API. Each user has a private set of conversations stored in MongoDB. The Groq API key stays on the server and is never exposed to the browser.
+
+## Features
+
+- **Authentication:** email and password sign-up with JWT sessions. Passwords are hashed with bcrypt.
+- **Conversations:** create, rename, delete and clear threads. Titles are generated from the first message.
+- **Persistence:** chat history is stored in the database and available after signing in on another device.
+- **Rich responses:** GitHub-flavored Markdown (including tables), syntax-highlighted code and one-click copy.
+- **Interface:** a calm dark theme, a readable centered chat column, prompt suggestions and a mobile sidebar.
 
 ## Architecture
 
 ```
-Frontend (React → Vercel)
-         ↓  JWT Token
-Express Backend (Render)
-    ↓              ↓
-MongoDB Atlas    Groq API
-(Users/Threads)  (GPT-OSS 120B)
+React client (Vercel)
+        │  HTTPS + JWT
+        ▼
+Express API (Render) ──► Groq API (GPT-OSS 120B)
+        │
+        ▼
+MongoDB Atlas (users, threads)
 ```
-
----
-
-## Features
-
-### Auth
-
-| Feature            | Details                                          |
-| ------------------ | ------------------------------------------------ |
-| Register / Login   | Email + password with JWT authentication         |
-| Protected routes   | All chat and thread APIs require a valid token   |
-| Persistent session | JWT stored in localStorage, verified on app load |
-
-### Core Chat
-
-| Feature               | Details                                                      |
-| --------------------- | ------------------------------------------------------------ |
-| Multi-session threads | Create, switch, rename, and delete independent conversations |
-| Auto-naming           | Thread titles auto-generated from the first user message     |
-| Cloud persistence     | Chat history synced to MongoDB — survives any device         |
-
-### AI & Rendering
-
-| Feature             | Details                                                          |
-| ------------------- | ---------------------------------------------------------------- |
-| Groq inference      | GPT-OSS 120B via Groq — secure server-side API key               |
-| Rich Markdown       | Lists, tables, blockquotes, bold, inline code via react-markdown |
-| Code blocks         | Language badge + one-click copy button                           |
-| Syntax highlighting | VSCode Dark+ theme via react-syntax-highlighter                  |
-| Skeleton loading    | Animated typing indicator while awaiting response                |
-
-### UI
-
-| Feature              | Details                                                  |
-| -------------------- | -------------------------------------------------------- |
-| Minimal chat layout  | Centered input on empty threads, ChatGPT-style           |
-| Fully responsive     | Mobile sidebar drawer + desktop persistent layout        |
-| User avatar + logout | Sidebar bottom shows logged-in user name + logout button |
-
----
 
 ## Tech Stack
 
-| Layer               | Technology               |
-| ------------------- | ------------------------ |
-| Frontend Framework  | React 19                 |
-| Build Tool          | Vite 6                   |
-| Styling             | Tailwind CSS v4          |
-| Backend             | Express.js + Node.js     |
-| Database            | MongoDB Atlas + Mongoose |
-| Authentication      | JWT + bcryptjs           |
-| AI Inference        | Groq API — GPT-OSS 120B  |
-| Markdown            | react-markdown           |
-| Syntax Highlighting | react-syntax-highlighter |
-| Frontend Hosting    | Vercel                   |
-| Backend Hosting     | Render                   |
-
----
+| Layer          | Technology                                           |
+| -------------- | ---------------------------------------------------- |
+| Frontend       | React 19, Vite 6, Tailwind CSS v4                    |
+| Rendering      | react-markdown, remark-gfm, react-syntax-highlighter |
+| Backend        | Node.js, Express 4                                   |
+| Database       | MongoDB Atlas, Mongoose 8                            |
+| Authentication | JSON Web Tokens, bcryptjs                            |
+| AI inference   | Groq API                                             |
+| Hosting        | Vercel (frontend), Render (backend)                  |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
-- MongoDB Atlas account (free)
-- Groq API key (free) — https://console.groq.com
+- Node.js 20 or newer
+- A [MongoDB Atlas](https://www.mongodb.com/atlas) cluster
+- A [Groq API key](https://console.groq.com)
 
----
-
-### Backend Setup
+### 1. Clone the repository
 
 ```bash
-cd backend
-npm install
+git clone https://github.com/yasirrajput4/NexusAI.git
+cd NexusAI
 ```
+
+### 2. Start the backend
 
 Create `backend/.env`:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/nexusai
-JWT_SECRET=your_long_random_secret_here
+MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/nexusai
+JWT_SECRET=<long-random-string>
 JWT_EXPIRES_IN=7d
-GROQ_API_KEY=gsk_xxxxxxxxxxxxxxxxxxxxxxxx
+GROQ_API_KEY=<your-groq-api-key>
 FRONTEND_URL=http://localhost:5173
 ```
 
 ```bash
+cd backend
+npm install
 npm run dev
 ```
 
----
+### 3. Start the frontend
 
-### Frontend Setup
-
-```bash
-cd frontend
-npm install
-```
-
-Create `frontend/.env.local`:
+In a second terminal, from the repository root, create `frontend/.env`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000
 ```
 
 ```bash
+cd frontend
+npm install
 npm run dev
 ```
 
----
+Open http://localhost:5173.
 
-### Production Build
+### Scripts
 
-```bash
-# Frontend
-cd frontend && npm run build
+| Directory  | Command         | Description                  |
+| ---------- | --------------- | ---------------------------- |
+| `backend`  | `npm run dev`   | Start the API in watch mode  |
+| `backend`  | `npm start`     | Start the API for production |
+| `frontend` | `npm run dev`   | Start the Vite dev server    |
+| `frontend` | `npm run build` | Create a production build    |
+| `frontend` | `npm run lint`  | Run ESLint                   |
 
-# Backend
-cd backend && npm start
-```
+## API Reference
 
----
+Routes marked ✓ require an `Authorization: Bearer <token>` header.
 
-## Deployment
-
-### Backend → Render
-
-1. Push `backend/` folder to GitHub (separate repo or monorepo)
-2. New Web Service on render.com
-3. Build Command: `npm install`
-4. Start Command: `npm start`
-5. Add Environment Variables (same as `.env` above)
-6. Copy the Render URL: `https://your-app.onrender.com`
-
-### Frontend → Vercel
-
-1. Push `frontend/` to GitHub
-2. Import project on vercel.com
-3. Add Environment Variable:
-   ```
-   VITE_API_BASE_URL = https://your-app.onrender.com
-   ```
-4. Deploy
-
----
-
-## Where to update the Render URL
-
-After backend is deployed on Render, update these **3 places**:
-
-| Location                                 | What to update                                    |
-| ---------------------------------------- | ------------------------------------------------- |
-| Vercel Dashboard → Environment Variables | `VITE_API_BASE_URL=https://your-app.onrender.com` |
-| `backend/.env` → `FRONTEND_URL`          | `FRONTEND_URL=https://nexus-ai-yasir.vercel.app`  |
-| Render Dashboard → Environment Variables | All backend `.env` values                         |
-
-> **Important:** After updating `VITE_API_BASE_URL` on Vercel, redeploy the frontend — environment variables are baked in at build time.
-
----
+| Method   | Endpoint             | Auth | Description                     |
+| -------- | -------------------- | :--: | ------------------------------- |
+| `POST`   | `/api/auth/register` |      | Create an account               |
+| `POST`   | `/api/auth/login`    |      | Sign in and receive a token     |
+| `GET`    | `/api/auth/me`       |  ✓   | Get the current user            |
+| `GET`    | `/api/threads`       |  ✓   | List threads (without messages) |
+| `GET`    | `/api/threads/:id`   |  ✓   | Get a thread with its messages  |
+| `POST`   | `/api/threads`       |  ✓   | Create a thread                 |
+| `PATCH`  | `/api/threads/:id`   |  ✓   | Rename a thread                 |
+| `DELETE` | `/api/threads/:id`   |  ✓   | Delete a thread                 |
+| `DELETE` | `/api/threads`       |  ✓   | Delete all threads              |
+| `POST`   | `/api/chat`          |  ✓   | Send messages and get a reply   |
+| `GET`    | `/health`            |      | Health check                    |
 
 ## Project Structure
 
 ```
 NexusAI/
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── AuthPage.jsx       # Login / Register form
-│   │   │   ├── ChatInput.jsx      # Auto-resize input + send button
-│   │   │   ├── ChatWindow.jsx     # Main chat area with header + scroll
-│   │   │   ├── CodeBlock.jsx      # Code renderer with language badge + copy
-│   │   │   ├── EmptyState.jsx     # Centered hero on new/empty threads
-│   │   │   ├── MessageBubble.jsx  # User / AI / Error bubbles with copy
-│   │   │   └── Sidebar.jsx        # Thread list, new chat, user info, logout
-│   │   ├── hooks/
-│   │   │   ├── useAuth.js         # JWT auth — login, register, logout, verify
-│   │   │   ├── useGroqAPI.js      # Backend /api/chat proxy call
-│   │   │   └── useThreads.js      # Thread CRUD via backend API
-│   │   ├── constants.js           # API_BASE_URL
-│   │   ├── App.jsx                # Root — auth gate + layout
-│   │   ├── main.jsx               # React entry point
-│   │   └── index.css              # Global styles + Tailwind + animations
-│   ├── .env.local                 # VITE_API_BASE_URL (never commit)
-│   └── package.json
-│
-├── backend/
-│   ├── src/
-│   │   ├── models/
-│   │   │   ├── User.js            # Mongoose user schema + bcrypt
-│   │   │   └── Thread.js          # Mongoose thread + messages schema
-│   │   ├── routes/
-│   │   │   ├── auth.js            # POST /register, POST /login, GET /me
-│   │   │   ├── threads.js         # CRUD for threads
-│   │   │   └── chat.js            # POST /chat — Groq proxy + DB save
-│   │   ├── middleware/
-│   │   │   ├── auth.js            # JWT protect middleware
-│   │   │   └── errorHandler.js    # Global error handler
-│   │   └── index.js               # Express app entry point
-│   ├── .env                       # Server secrets (never commit)
-│   └── package.json
-│
-└── README.md
+├── frontend/src/
+│   ├── components/     # Auth page, sidebar, chat, messages, composer
+│   ├── hooks/          # useAuth, useThreads, useGroqAPI
+│   ├── App.jsx         # Auth gate and layout
+│   ├── index.css       # Design tokens and global styles
+│   └── constants.js    # API base URL
+└── backend/src/
+    ├── controllers/    # Auth, thread and chat logic
+    ├── routes/         # API routes
+    ├── models/         # User and Thread schemas
+    ├── middleware/     # JWT protection and error handling
+    ├── utils/          # Database connection
+    └── index.js        # Server entry point
 ```
 
----
+## Deployment
 
-## Known Tradeoffs
+### Backend (Render)
 
-| Tradeoff              | Details                                                |
-| --------------------- | ------------------------------------------------------ |
-| Render cold starts    | Free tier sleeps after inactivity — first request ~30s |
-| No email verification | Users can register with any email format               |
-| Single device session | JWT in localStorage — not synced across browsers       |
+1. Create a Web Service from this repository and set **Root Directory** to `backend`.
+2. Set the build command to `npm install` and the start command to `npm start`.
+3. Add the variables from `backend/.env`. Set `FRONTEND_URL` to your Vercel URL, without a trailing slash.
 
----
+### Frontend (Vercel)
+
+1. Import the repository and set **Root Directory** to `frontend`.
+2. Add `VITE_API_BASE_URL` with your Render service URL.
+3. Deploy. Redeploy whenever this variable changes, since it is applied at build time.
+
+## Known Limitations
+
+- Replies are not streamed and are capped at 1,024 tokens.
+- The model sees only recent history (about 24,000 characters), so it can forget early parts of a long chat.
+- Chat requests are limited to 1 MB.
+- Email addresses are not verified, and there is no password reset.
+- The JWT is stored in `localStorage`.
+- On Render's free tier, the first request after inactivity can be slow.
 
 ## Roadmap
 
-- [x] JWT authentication
-- [x] MongoDB thread + message persistence
-- [x] Secure Groq API key (server-side only)
-- [x] Multi-session thread management
-- [x] Markdown + syntax highlighting
-- [x] Responsive layout
 - [ ] Streaming responses
-- [ ] Email verification
-- [ ] Password reset
-- [ ] Model switcher
-
----
+- [ ] Summaries of older messages in long chats
+- [ ] Email verification and password reset
+- [ ] Model selection
 
 ## License
 
-MIT — [Yasir Rajput](https://github.com/yasirrajput4)
-
-<div align="center">
-  <a href="https://nexus-ai-yasir.vercel.app">Live Demo</a> ·
-  <a href="https://github.com/yasirrajput4/NexusAI/issues">Report Bug</a> ·
-  <a href="https://github.com/yasirrajput4/NexusAI/issues">Request Feature</a>
-</div>
+Released under the [MIT License](./LICENSE). Built by [Yasir Rajput](https://github.com/yasirrajput4).
