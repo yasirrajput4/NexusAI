@@ -7,39 +7,33 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-black?logo=vercel)](https://nexus-ai-yasir.vercel.app)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs)](https://nodejs.org)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb)](https://www.mongodb.com/atlas)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey)](./LICENSE)
 
-[Live Demo](https://nexus-ai-yasir.vercel.app) · [Report a Bug](https://github.com/yasirrajput4/NexusAI/issues) · [Request a Feature](https://github.com/yasirrajput4/NexusAI/issues)
+[**Live Demo**](https://nexus-ai-yasir.vercel.app) · [Report a Bug](https://github.com/yasirrajput4/NexusAI/issues) · [Request a Feature](https://github.com/yasirrajput4/NexusAI/issues)
 
-<!-- TODO: replace with a screenshot of the current UI -->
-
-![NexusAI chat interface](https://github.com/user-attachments/assets/6e8d6bba-4dae-412a-b863-1e6647b7a06b)
+<img width="900" alt="NexusAI chat interface" src="https://github.com/user-attachments/assets/b3ac14bc-b426-49b4-977d-238556441f8f" />
 
 </div>
 
-## Overview
+## Table of Contents
 
-NexusAI is a chat interface for GPT-OSS 120B, served through the Groq API. Each user has a private set of conversations stored in MongoDB. The Groq API key stays on the server and is never exposed to the browser.
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [API Reference](#api-reference)
+- [Project Structure](#project-structure)
+- [License](#license)
 
 ## Features
 
-- **Authentication:** email and password sign-up with JWT sessions. Passwords are hashed with bcrypt.
-- **Conversations:** create, rename, delete and clear threads. Titles are generated from the first message.
-- **Persistence:** chat history is stored in the database and available after signing in on another device.
-- **Rich responses:** GitHub-flavored Markdown (including tables), syntax-highlighted code and one-click copy.
-- **Interface:** a calm dark theme, a readable centered chat column, prompt suggestions and a mobile sidebar.
-
-## Architecture
-
-```
-React client (Vercel)
-        │  HTTPS + JWT
-        ▼
-Express API (Render) ──► Groq API (GPT-OSS 120B)
-        │
-        ▼
-MongoDB Atlas (users, threads)
-```
+| Area           | What you get                                                                 |
+| -------------- | ---------------------------------------------------------------------------- |
+| Authentication | Email and password sign-up, JWT sessions, bcrypt password hashing            |
+| Conversations  | Create, rename, delete and clear threads, with automatic titles              |
+| Persistence    | History stored in MongoDB and available from any device after sign-in        |
+| Responses      | GitHub-flavored Markdown, tables, highlighted code and one-click copy        |
+| Interface      | Calm dark theme, centered reading column, prompt suggestions, mobile sidebar |
 
 ## Tech Stack
 
@@ -74,7 +68,7 @@ Create `backend/.env`:
 
 ```env
 PORT=5000
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/nexusai
+MONGODB_URI=<your-mongodb-uri>
 JWT_SECRET=<long-random-string>
 JWT_EXPIRES_IN=7d
 GROQ_API_KEY=<your-groq-api-key>
@@ -89,11 +83,13 @@ npm run dev
 
 ### 3. Start the frontend
 
-In a second terminal, from the repository root, create `frontend/.env`:
+Create `frontend/.env`:
 
 ```env
 VITE_API_BASE_URL=http://localhost:5000
 ```
+
+In a second terminal, from the project root:
 
 ```bash
 cd frontend
@@ -139,6 +135,7 @@ NexusAI/
 │   ├── components/     # Auth page, sidebar, chat, messages, composer
 │   ├── hooks/          # useAuth, useThreads, useGroqAPI
 │   ├── App.jsx         # Auth gate and layout
+│   ├── main.jsx        # React entry point
 │   ├── index.css       # Design tokens and global styles
 │   └── constants.js    # API base URL
 └── backend/src/
@@ -149,36 +146,6 @@ NexusAI/
     ├── utils/          # Database connection
     └── index.js        # Server entry point
 ```
-
-## Deployment
-
-### Backend (Render)
-
-1. Create a Web Service from this repository and set **Root Directory** to `backend`.
-2. Set the build command to `npm install` and the start command to `npm start`.
-3. Add the variables from `backend/.env`. Set `FRONTEND_URL` to your Vercel URL, without a trailing slash.
-
-### Frontend (Vercel)
-
-1. Import the repository and set **Root Directory** to `frontend`.
-2. Add `VITE_API_BASE_URL` with your Render service URL.
-3. Deploy. Redeploy whenever this variable changes, since it is applied at build time.
-
-## Known Limitations
-
-- Replies are not streamed and are capped at 1,024 tokens.
-- The model sees only recent history (about 24,000 characters), so it can forget early parts of a long chat.
-- Chat requests are limited to 1 MB.
-- Email addresses are not verified, and there is no password reset.
-- The JWT is stored in `localStorage`.
-- On Render's free tier, the first request after inactivity can be slow.
-
-## Roadmap
-
-- [ ] Streaming responses
-- [ ] Summaries of older messages in long chats
-- [ ] Email verification and password reset
-- [ ] Model selection
 
 ## License
 
